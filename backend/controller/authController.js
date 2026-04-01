@@ -59,25 +59,72 @@ const signin = async (req,res) => {
         })
     }
 
-    const user = await User
-        .findOne({
-            email
+    try {
+        const user = await User
+            .findOne({
+                email
+            })
+            .select('+password')
+    
+    
+        if(!user || user.password !== password) {
+            return res.status(400).json({
+                success : false,
+                message : "invalid credentials"
+            })
+        }
+    
+        const token = user.jwtToken();
+        user.password = undefined;
+    
+        const cookiesOption = {
+            maxAge : 24*60*60*1000,
+            httpOnly : true
+        };
+    
+        res.cookie("token",token, cookiesOption);
+        res.status(200).json({
+            success : true,
+            data : user
         })
-        .select('+password')
-
-
-    if(!user || !user.password !== password) {
+    
+    } catch (error) {
         res.status(400).json({
             success : false,
-            message : "invalid credentials"
+            message : error.message
+
         })
     }
-    
 }
+    const getUser = async (req,res,next) => {
+        const userId = req.user?.id;
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            })
+        }
+
+        try {
+            const user = await User.findById(userId);
+            return res.status(200).json({
+                success : true,
+                data : user
+            })
+        }
+        catch(err) {
+            return res.status(400).json({
+                success : false,
+                message : err.message
+            })
+        }
+    }
+    
 
 export default {
     signup,
-    signin
+    signin,
+    getUser
 }
 
 

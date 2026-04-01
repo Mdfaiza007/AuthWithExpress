@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-
+import jwt from "jsonwebtoken";
 const { Schema } = mongoose;
 
 const userSchema = new Schema({
@@ -29,6 +29,16 @@ const userSchema = new Schema({
         type: Date
     }
 }, { timestamps: true });
+
+userSchema.methods = {
+    jwtToken() {
+        return jwt.sign(
+            {id: this._id,email: this.email},
+            process.env.SECRET,
+            {expiresIn : '24h'}
+        )
+    }
+}
 
 const User = mongoose.model("User", userSchema);
 
