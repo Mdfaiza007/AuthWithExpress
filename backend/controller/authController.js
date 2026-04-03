@@ -120,11 +120,31 @@ const signin = async (req,res) => {
         }
     }
     
+    const logout = (req,res) => {
+        try {
+            const cookieOption = {
+                expire : new Date(),
+                httpOnly : true
+            };
+            res.cookie("token",null,cookieOption);
+            res.status(200).json({
+                success : true,
+                message : "Logged Out"
+            })
+        }
+        catch(err) {
+            res.status(400).json({
+                success : true,
+                message : err.message
+            })
+        }
+    }
 
 export default {
     signup,
     signin,
-    getUser
+    getUser,
+    logout
 }
 
 
